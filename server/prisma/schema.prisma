@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Auth + profile user
+model User {
+  id                   String   @id @default(cuid())
+  email                String   @unique
+  passwordHash         String?  @map("password_hash")
+  full_name            String?
+  role                 String   @default("caregiver")
+  phone                String?
+  organization_id      String?
+  facility_location_ids Json?
+  caregiver_profile_id String?
+  account_status       String   @default("active")
+  onboarding_status    String   @default("not_started")
+  email_verified       Boolean  @default(false)
+  phone_verified       Boolean  @default(false)
+  terms_version        String?
+  privacy_version      String?
+  terms_accepted_at    DateTime?
+  privacy_accepted_at  DateTime?
+  otp_code             String?
+  otp_expires_at       DateTime?
+  reset_token          String?
+  reset_token_expires  DateTime?
+  data                 Json     @default("{}")
+  created_date         DateTime @default(now())
+  updated_date         DateTime @updatedAt
+
+  @@map("users")
+}
+
+/// Generic document store for app entities (JSON in Postgres)
+model EntityRecord {
+  id            String   @id @default(cuid())
+  entity        String
+  data          Json
+  created_by_id String?
+  created_date  DateTime @default(now())
+  updated_date  DateTime @updatedAt
+
+  @@index([entity])
+  @@index([entity, created_date])
+  @@map("entity_records")
+}

@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: zeypoint-postgres
+    environment:
+      POSTGRES_USER: zeypoint
+      POSTGRES_PASSWORD: zeypoint
+      POSTGRES_DB: zeypoint
+    ports:
+      - "55433:5432"
+    volumes:
+      - zeypoint_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zeypoint"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  zeypoint_pgdata:
